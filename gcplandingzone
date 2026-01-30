@@ -1,0 +1,79 @@
+terraform {
+  required_version = ">= 1.5.0"
+
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "google" {}
+
+# ==============================
+# Variables
+# ==============================
+
+variable "org_id" {
+  description = "CloudGenius GCP Organization ID"
+  type        = string
+}
+
+# ==============================
+# Folder Hierarchy
+# ==============================
+
+# Root Platform Folder
+resource "google_folder" "cg_platform" {
+  display_name = "cg-platform"
+  parent       = "organizations/${var.org_id}"
+}
+
+# Production Folder
+resource "google_folder" "cg_prod" {
+  display_name = "cg-prod"
+  parent       = google_folder.cg_platform.name
+}
+
+# Non-Production Folder
+resource "google_folder" "cg_nonprod" {
+  display_name = "cg-nonprod"
+  parent       = google_folder.cg_platform.name
+}
+
+# Security Folder
+resource "google_folder" "cg_security" {
+  display_name = "cg-security"
+  parent       = google_folder.cg_platform.name
+}
+
+# Shared Services Folder
+resource "google_folder" "cg_shared" {
+  display_name = "cg-shared"
+  parent       = google_folder.cg_platform.name
+}
+
+# ==============================
+# Outputs (For Next Phases)
+# ==============================
+
+output "cg_platform_folder_id" {
+  value = google_folder.cg_platform.name
+}
+
+output "cg_prod_folder_id" {
+  value = google_folder.cg_prod.name
+}
+
+output "cg_nonprod_folder_id" {
+  value = google_folder.cg_nonprod.name
+}
+
+output "cg_security_folder_id" {
+  value = google_folder.cg_security.name
+}
+
+output "cg_shared_folder_id" {
+  value = google_folder.cg_shared.name
+}
